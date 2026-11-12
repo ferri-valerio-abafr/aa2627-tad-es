@@ -3,17 +3,18 @@
 // Il portfolio e l'anno sono confermati dal catalogo Koller:
 // https://www.kollerauktionen.ch/fr/328654-0067-1181-MAX-BILL.-10-original-lithos.-1181_439070.html?RecPos=18
 // Regola: tessere poligonali di misure diverse formano una vetrata astratta.
-// Interazione: il mouse deforma e ricolora una tessera; i bordi condivisi muovono le vicine.
+// Interazione: il mouse cambia il colore di una tessera senza deformarne la forma.
 
 const larghezzaTela = 450;
 const altezzaTela = 600;
 const semeComposizione = 24;
 const ampiezzaIrregolarita = 9;
 const spessoreContorno = 1.8;
-const raggioInfluenzaMouse = 92;
-const spostamentoMassimoMouse = 22;
 const velocitaVariazioneLuminanza = 0.012;
 const ampiezzaVariazioneLuminanza = 2.5;
+const tonalitaSfondo = 46;
+const saturazioneSfondo = 48;
+const luminanzaSfondo = 94;
 
 const divisioniOrizzontali = [
   0, 0.025, 0.075, 0.14, 0.25, 0.37, 0.52, 0.56, 0.59,
@@ -25,10 +26,13 @@ const divisioniVerticali = [
 ];
 
 const paletteVetrata = [
-  { nome: "bianco", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 0, luminanzaMinima: 100, luminanzaMassima: 100, peso: 72 },
-  { nome: "viola", tonalitaMinima: 270, tonalitaMassima: 280, saturazioneMinima: 48, saturazioneMassima: 62, luminanzaMinima: 36, luminanzaMassima: 46, peso: 10 },
-  { nome: "nero", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 0, luminanzaMinima: 0, luminanzaMassima: 0, peso: 9 },
-  { nome: "verde", tonalitaMinima: 128, tonalitaMassima: 140, saturazioneMinima: 52, saturazioneMassima: 72, luminanzaMinima: 38, luminanzaMassima: 48, peso: 9 }
+  { nome: "avorio", tonalitaMinima: 44, tonalitaMassima: 48, saturazioneMinima: 45, saturazioneMassima: 55, luminanzaMinima: 92, luminanzaMassima: 96, peso: 62 },
+  { nome: "viola", tonalitaMinima: 270, tonalitaMassima: 280, saturazioneMinima: 48, saturazioneMassima: 62, luminanzaMinima: 36, luminanzaMassima: 46, peso: 7 },
+  { nome: "nero", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 0, luminanzaMinima: 4, luminanzaMassima: 8, peso: 10 },
+  { nome: "verde", tonalitaMinima: 128, tonalitaMassima: 140, saturazioneMinima: 52, saturazioneMassima: 72, luminanzaMinima: 38, luminanzaMassima: 48, peso: 4 },
+  { nome: "rosso", tonalitaMinima: 0, tonalitaMassima: 6, saturazioneMinima: 75, saturazioneMassima: 88, luminanzaMinima: 52, luminanzaMassima: 60, peso: 6 },
+  { nome: "giallo", tonalitaMinima: 45, tonalitaMassima: 52, saturazioneMinima: 82, saturazioneMassima: 94, luminanzaMinima: 48, luminanzaMassima: 56, peso: 6 },
+  { nome: "grigio", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 5, luminanzaMinima: 68, luminanzaMassima: 82, peso: 5 }
 ];
 
 let tessere = [];
@@ -43,7 +47,7 @@ function setup() {
 }
 
 function draw() {
-  background(0, 0, 100);
+  background(tonalitaSfondo, saturazioneSfondo, luminanzaSfondo);
 
   for (const tessera of tessere) {
     const variazione = sin(frameCount * velocitaVariazioneLuminanza + tessera.fase) * ampiezzaVariazioneLuminanza;
@@ -94,9 +98,9 @@ function creaTessere() {
         luminanza: random(palette.luminanzaMinima, palette.luminanzaMassima),
         luminanzaMinima: palette.luminanzaMinima,
         luminanzaMassima: palette.luminanzaMassima,
-        indiceColore: palette.nome === "bianco"
+        indiceColore: palette.nome === "avorio"
           ? -1
-          : paletteVetrata.filter(colore => colore.nome !== "bianco").indexOf(palette),
+          : paletteVetrata.filter(colore => colore.nome !== "avorio").indexOf(palette),
         fase: random(TWO_PI)
       });
     }
@@ -223,7 +227,6 @@ function aggiornaInterazioneMouse(puntoX, puntoY) {
 
   ultimaTesseraAlPassaggio = tesseraSottoMouse;
   cambiaColoreTessera(tesseraSottoMouse);
-  deformaTessera(tesseraSottoMouse, puntoX, puntoY);
 }
 
 function mouseOut() {
@@ -231,7 +234,7 @@ function mouseOut() {
 }
 
 function cambiaColoreTessera(tessera) {
-  const coloriAttivi = paletteVetrata.filter(colore => colore.nome !== "bianco");
+  const coloriAttivi = paletteVetrata.filter(colore => colore.nome !== "avorio");
   tessera.indiceColore = tessera.indiceColore === -1
     ? 0
     : (tessera.indiceColore + 1) % coloriAttivi.length;
@@ -245,26 +248,6 @@ function cambiaColoreTessera(tessera) {
   tessera.luminanza = random(colore.luminanzaMinima, colore.luminanzaMassima);
   tessera.luminanzaMinima = colore.luminanzaMinima;
   tessera.luminanzaMassima = colore.luminanzaMassima;
-}
-
-function deformaTessera(tessera, puntoX, puntoY) {
-  for (const vertice of tessera.vertici) {
-    const differenzaX = puntoX - vertice.x;
-    const differenzaY = puntoY - vertice.y;
-    const distanza = sqrt(differenzaX * differenzaX + differenzaY * differenzaY);
-    const influenza = max(0, 1 - distanza / raggioInfluenzaMouse);
-
-    vertice.x = constrain(
-      vertice.x + differenzaX * influenza * 0.45,
-      vertice.xIniziale - spostamentoMassimoMouse,
-      vertice.xIniziale + spostamentoMassimoMouse
-    );
-    vertice.y = constrain(
-      vertice.y + differenzaY * influenza * 0.45,
-      vertice.yIniziale - spostamentoMassimoMouse,
-      vertice.yIniziale + spostamentoMassimoMouse
-    );
-  }
 }
 
 function puntoDentroTessera(puntoX, puntoY, tessera) {
