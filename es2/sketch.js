@@ -78,10 +78,10 @@ let variazioneCasualeTono;
 function setup() {
   const tela = createCanvas(larghezzaTela, altezzaTela);
   tela.parent("canvas-container");
+  pixelDensity(1);
   tela.elt.style.width = "85vh";
   tela.elt.style.maxWidth = "min(100vw, 800px)";
   tela.elt.style.height = "auto";
-  pixelDensity(1);
   colorMode(HSL, 360, 100, 100);
   variazioneCasualeTono = random(-4, 4);
 
