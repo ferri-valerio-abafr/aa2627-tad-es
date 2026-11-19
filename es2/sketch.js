@@ -55,17 +55,17 @@ const triangoliEsterni = [
 
 const centroComposizione = [264, 315];
 const triangoliInterni = [
-  { vertici: [[140, 191], [388, 191], [345, 230]], colore: 2 },
-  { vertici: [[140, 191], [345, 230], [305, 275]], colore: 0 },
+  { vertici: [[140, 191], [388, 191], [346, 233]], colore: 2 },
+  { vertici: [[140, 191], [346, 233], [305, 274]], colore: 0 },
   { vertici: [[140, 191], [305, 275], centroComposizione], colore: 1 },
-  { vertici: [[388, 191], [388, 439], [345, 400]], colore: 1 },
-  { vertici: [[388, 191], [345, 400], [305, 355]], colore: 2 },
+  { vertici: [[388, 191], [388, 439], [346, 397]], colore: 1 },
+  { vertici: [[388, 191], [346, 397], [305, 356]], colore: 2 },
   { vertici: [[388, 191], [305, 355], centroComposizione], colore: 3 },
-  { vertici: [[388, 439], [140, 439], [182, 400]], colore: 0 },
-  { vertici: [[388, 439], [182, 400], [223, 355]], colore: 2 },
+  { vertici: [[388, 439], [140, 439], [182, 397]], colore: 0 },
+  { vertici: [[388, 439], [182, 397], [223, 356]], colore: 2 },
   { vertici: [[388, 439], [223, 355], centroComposizione], colore: 3 },
-  { vertici: [[140, 439], [140, 191], [182, 230]], colore: 3 },
-  { vertici: [[140, 439], [182, 230], [223, 275]], colore: 0 },
+  { vertici: [[140, 439], [140, 191], [182, 233]], colore: 3 },
+  { vertici: [[140, 439], [182, 233], [223, 274]], colore: 0 },
   { vertici: [[140, 439], [223, 275], centroComposizione], colore: 1 }
 ];
 
@@ -143,8 +143,9 @@ function disegnaTriangolo(
       coloreBase[2]
     );
 
-    noStroke();
     fill(tono, saturazione, luminanza);
+    stroke(tono, saturazione, luminanza);
+    strokeWeight(0.7);
     triangle(
       verticiSchermo[0].schermoX,
       verticiSchermo[0].schermoY,
