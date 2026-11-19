@@ -1,269 +1,345 @@
-// Riferimento: Max Bill, una litografia del portfolio "10 original-lithos", 1941.
-// Fonte: https://blog.ilgiornale.it/franza/2026/04/14/max-bill-1908-1994-e-la-grammatica-della-bellezza-al-m-a-x-museo-di-chiasso-e-lesposizione-piu-vasta-tenutasi-in-canton-ticino-su-una-colonna-dellarte-del-novec/
-// Il portfolio e l'anno sono confermati dal catalogo Koller:
-// https://www.kollerauktionen.ch/fr/328654-0067-1181-MAX-BILL.-10-original-lithos.-1181_439070.html?RecPos=18
-// Regola: tessere poligonali di misure diverse formano una vetrata astratta.
-// Interazione: il mouse cambia il colore di una tessera senza deformarne la forma.
+// Autore: Max Bill
+// Titolo: Geometrische Komposition (Composizione geometrica)
+// Anno: 1990
+// Fonte: https://www.plazzart.com/de_CH/kauf/zeitgenoessische-kunst/max-bill-geometrische-komposition-1990-signierter-siebdruck-529427
+// La digitazione accartoccia le forme; la palette cambia gradualmente.
 
-const larghezzaTela = 450;
+const larghezzaTela = 800;
 const altezzaTela = 600;
-const semeComposizione = 24;
-const ampiezzaIrregolarita = 9;
-const spessoreContorno = 1.8;
-const velocitaVariazioneLuminanza = 0.012;
-const ampiezzaVariazioneLuminanza = 2.5;
-const tonalitaSfondo = 46;
-const saturazioneSfondo = 48;
-const luminanzaSfondo = 94;
+const larghezzaDisegno = 461;
+const altezzaDisegno = 600;
+const larghezzaImmagineRiferimento = 520;
+const altezzaImmagineRiferimento = 677;
+const frequenzaOrizzontale = 0.011;
+const frequenzaVerticale = 0.009;
+const caratteriPerAmpiezzaDiRiferimento = 40;
+const ampiezzaMassimaDeformazione = 22;
+const frequenzaPiegaLarga = 0.018;
+const frequenzaPiegaStretta = 0.042;
+const pesoPiegaStretta = 0.3;
+const velocitaVariazione = 0.012;
+const velocitaVariazioneTono = 0.5;
+const ampiezzaLuminanza = 3.5;
+const variazioneSaturazione = 4;
+const saturazioneMinima = 20;
+const saturazioneMassima = 96;
+const luminanzaMinima = 18;
+const luminanzaMassima = 82;
+const suddivisioniTriangoli = 6;
 
-const divisioniOrizzontali = [
-  0, 0.025, 0.075, 0.14, 0.25, 0.37, 0.52, 0.56, 0.59,
-  0.62, 0.70, 0.78, 0.83, 0.86, 0.90, 0.965, 1
-];
-const divisioniVerticali = [
-  0, 0.08, 0.18, 0.31, 0.47, 0.63, 0.74, 0.80, 0.85,
-  0.89, 0.93, 0.96, 0.985, 1
+const palette = [
+  [137, 69, 170],
+  [237, 59, 145],
+  [72, 127, 104],
+  [255, 108, 65]
 ];
 
-const paletteVetrata = [
-  { nome: "avorio", tonalitaMinima: 44, tonalitaMassima: 48, saturazioneMinima: 45, saturazioneMassima: 55, luminanzaMinima: 92, luminanzaMassima: 96, peso: 62 },
-  { nome: "viola", tonalitaMinima: 270, tonalitaMassima: 280, saturazioneMinima: 48, saturazioneMassima: 62, luminanzaMinima: 36, luminanzaMassima: 46, peso: 7 },
-  { nome: "nero", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 0, luminanzaMinima: 4, luminanzaMassima: 8, peso: 10 },
-  { nome: "verde", tonalitaMinima: 128, tonalitaMassima: 140, saturazioneMinima: 52, saturazioneMassima: 72, luminanzaMinima: 38, luminanzaMassima: 48, peso: 4 },
-  { nome: "rosso", tonalitaMinima: 0, tonalitaMassima: 6, saturazioneMinima: 75, saturazioneMassima: 88, luminanzaMinima: 52, luminanzaMassima: 60, peso: 6 },
-  { nome: "giallo", tonalitaMinima: 45, tonalitaMassima: 52, saturazioneMinima: 82, saturazioneMassima: 94, luminanzaMinima: 48, luminanzaMassima: 56, peso: 6 },
-  { nome: "grigio", tonalitaMinima: 0, tonalitaMassima: 0, saturazioneMinima: 0, saturazioneMassima: 5, luminanzaMinima: 68, luminanzaMassima: 82, peso: 5 }
+const triangoliEsterni = [
+  { vertici: [[263, 68], [140, 191], [300, 108]], colore: 0 },
+  { vertici: [[140, 191], [300, 108], [350, 157]], colore: 1 },
+  { vertici: [[140, 191], [350, 157], [388, 191]], colore: 3 },
+
+  { vertici: [[140, 439], [16, 315], [56, 275]], colore: 2 },
+  { vertici: [[140, 439], [56, 275], [100, 231]], colore: 0 },
+  { vertici: [[140, 439], [100, 231], [140, 191]], colore: 1 },
+
+  { vertici: [[388, 191], [507, 315], [468, 354]], colore: 1 },
+  { vertici: [[388, 191], [468, 354], [428, 394]], colore: 3 },
+  { vertici: [[388, 191], [428, 394], [388, 439]], colore: 2 },
+
+  { vertici: [[263, 562], [140, 439], [220, 439]], colore: 0 },
+  { vertici: [[263, 562], [220, 439], [280, 439]], colore: 2 },
+  { vertici: [[263, 562], [280, 439], [340, 439]], colore: 3 },
+  { vertici: [[263, 562], [340, 439], [388, 439]], colore: 1 }
 ];
 
-let tessere = [];
-let ultimaTesseraAlPassaggio = null;
+const centroComposizione = [264, 315];
+const triangoliInterni = [
+  { vertici: [[140, 191], [388, 191], [345, 230]], colore: 2 },
+  { vertici: [[140, 191], [345, 230], [305, 275]], colore: 0 },
+  { vertici: [[140, 191], [305, 275], centroComposizione], colore: 1 },
+  { vertici: [[388, 191], [388, 439], [345, 400]], colore: 1 },
+  { vertici: [[388, 191], [345, 400], [305, 355]], colore: 2 },
+  { vertici: [[388, 191], [305, 355], centroComposizione], colore: 3 },
+  { vertici: [[388, 439], [140, 439], [182, 400]], colore: 0 },
+  { vertici: [[388, 439], [182, 400], [223, 355]], colore: 2 },
+  { vertici: [[388, 439], [223, 355], centroComposizione], colore: 3 },
+  { vertici: [[140, 439], [140, 191], [182, 230]], colore: 3 },
+  { vertici: [[140, 439], [182, 230], [223, 275]], colore: 0 },
+  { vertici: [[140, 439], [223, 275], centroComposizione], colore: 1 }
+];
+
+const triangoli = triangoliEsterni.concat(triangoliInterni);
+
+let testoDigitato = "";
+let frameAvvioColori = -1;
+let variazioneCasualeTono;
 
 function setup() {
-  createCanvas(larghezzaTela, altezzaTela);
+  const tela = createCanvas(larghezzaTela, altezzaTela);
+  tela.parent("canvas-container");
+  tela.elt.style.width = "85vh";
+  tela.elt.style.maxWidth = "min(100vw, 800px)";
+  tela.elt.style.height = "auto";
+  pixelDensity(1);
   colorMode(HSL, 360, 100, 100);
-  randomSeed(semeComposizione);
-  noStroke();
-  tessere = creaTessere();
+  variazioneCasualeTono = random(-4, 4);
+
+  const campoTesto = document.getElementById("testo");
+  if (!campoTesto) {
+    throw new Error("Non è stato trovato il campo di testo.");
+  }
+
+  campoTesto.addEventListener("input", () => {
+    const testoPrecedenteVuoto = testoDigitato.trim().length === 0;
+    testoDigitato = campoTesto.value;
+
+    if (testoPrecedenteVuoto && testoDigitato.trim().length > 0) {
+      frameAvvioColori = frameCount;
+    } else if (testoDigitato.trim().length === 0) {
+      frameAvvioColori = -1;
+    }
+  });
 }
 
 function draw() {
-  background(tonalitaSfondo, saturazioneSfondo, luminanzaSfondo);
+  background(0, 0, 100);
 
-  for (const tessera of tessere) {
-    const variazione = sin(frameCount * velocitaVariazioneLuminanza + tessera.fase) * ampiezzaVariazioneLuminanza;
-    const luminanza = constrain(
-      tessera.luminanza + variazione,
-      tessera.luminanzaMinima,
-      tessera.luminanzaMassima
+  const coloriAttivi = testoDigitato.trim().length > 0;
+  const tempoColori = coloriAttivi ? frameCount - frameAvvioColori : 0;
+  const tempo = tempoColori * velocitaVariazione;
+  const numeroCaratteri = Array.from(testoDigitato).length;
+  const intensitaDeformazione =
+    numeroCaratteri / caratteriPerAmpiezzaDiRiferimento;
+  const ampiezzaDeformazione =
+    intensitaDeformazione * ampiezzaMassimaDeformazione;
+
+  for (const triangoloBase of triangoli) {
+    disegnaTriangolo(
+      triangoloBase,
+      ampiezzaDeformazione,
+      coloriAttivi,
+      tempoColori,
+      tempo
     );
-
-    fill(tessera.colore.tonalita, tessera.colore.saturazione, luminanza);
-    stroke(0, 0, 0);
-    strokeWeight(spessoreContorno);
-    beginShape();
-    for (const vertice of tessera.vertici) {
-      vertex(vertice.x, vertice.y);
-    }
-    endShape(CLOSE);
   }
 }
 
-function creaTessere() {
-  const vertici = creaGrigliaIrregolare();
-  const mediOrizzontali = creaMediOrizzontali(vertici);
-  const mediVerticali = creaMediVerticali(vertici);
-  const risultato = [];
+function disegnaTriangolo(
+  triangoloBase,
+  ampiezzaDeformazione,
+  coloriAttivi,
+  tempoColori,
+  tempo
+) {
+  if (ampiezzaDeformazione === 0 && !coloriAttivi) {
+    const verticiSchermo = triangoloBase.vertici.map((punto) =>
+      trasformaPunto(punto[0], punto[1], 0)
+    );
+    const coloreBase = palette[triangoloBase.colore];
+    const [tono, saturazione, luminanza] = rgbVersoHsl(
+      coloreBase[0],
+      coloreBase[1],
+      coloreBase[2]
+    );
 
-  for (let riga = 0; riga < divisioniOrizzontali.length - 1; riga++) {
-    for (let colonna = 0; colonna < divisioniVerticali.length - 1; colonna++) {
-      const palette = scegliColore(riga, colonna);
-      risultato.push({
-        riga,
-        colonna,
-        vertici: [
-          vertici[riga][colonna],
-          mediOrizzontali[riga][colonna],
-          vertici[riga][colonna + 1],
-          mediVerticali[riga][colonna + 1],
-          vertici[riga + 1][colonna + 1],
-          mediOrizzontali[riga + 1][colonna],
-          vertici[riga + 1][colonna],
-          mediVerticali[riga][colonna]
-        ],
-        colore: {
-          nome: palette.nome,
-          tonalita: random(palette.tonalitaMinima, palette.tonalitaMassima),
-          saturazione: random(palette.saturazioneMinima, palette.saturazioneMassima)
-        },
-        luminanza: random(palette.luminanzaMinima, palette.luminanzaMassima),
-        luminanzaMinima: palette.luminanzaMinima,
-        luminanzaMassima: palette.luminanzaMassima,
-        indiceColore: palette.nome === "avorio"
-          ? -1
-          : paletteVetrata.filter(colore => colore.nome !== "avorio").indexOf(palette),
-        fase: random(TWO_PI)
-      });
-    }
+    noStroke();
+    fill(tono, saturazione, luminanza);
+    triangle(
+      verticiSchermo[0].schermoX,
+      verticiSchermo[0].schermoY,
+      verticiSchermo[1].schermoX,
+      verticiSchermo[1].schermoY,
+      verticiSchermo[2].schermoX,
+      verticiSchermo[2].schermoY
+    );
+    return;
   }
 
-  return risultato;
-}
-
-function creaMediOrizzontali(griglia) {
-  return griglia.map((riga, indiceRiga) => riga.slice(0, -1).map((inizio, indiceColonna) => {
-    const fine = riga[indiceColonna + 1];
-    const altezzaVicino = min(
-      indiceRiga > 0
-        ? abs(inizio.y - griglia[indiceRiga - 1][indiceColonna].y)
-        : Infinity,
-      indiceRiga < griglia.length - 1
-        ? abs(griglia[indiceRiga + 1][indiceColonna].y - inizio.y)
-        : Infinity
-    );
-    const limiteSpostamento = indiceRiga === 0 || indiceRiga === griglia.length - 1
-      ? 0
-      : min(ampiezzaIrregolarita, altezzaVicino * 0.2);
-
-    return creaVertice(
-      (inizio.x + fine.x) / 2,
-      (inizio.y + fine.y) / 2 + random(-limiteSpostamento, limiteSpostamento)
-    );
-  }));
-}
-
-function creaMediVerticali(griglia) {
-  return griglia.slice(0, -1).map((riga, indiceRiga) => riga.map((inizio, indiceColonna) => {
-    const fine = griglia[indiceRiga + 1][indiceColonna];
-    const larghezzaVicino = min(
-      indiceColonna > 0
-        ? abs(inizio.x - riga[indiceColonna - 1].x)
-        : Infinity,
-      indiceColonna < riga.length - 1
-        ? abs(riga[indiceColonna + 1].x - inizio.x)
-        : Infinity
-    );
-    const limiteSpostamento = indiceColonna === 0 || indiceColonna === riga.length - 1
-      ? 0
-      : min(ampiezzaIrregolarita, larghezzaVicino * 0.2);
-
-    return creaVertice(
-      (inizio.x + fine.x) / 2 + random(-limiteSpostamento, limiteSpostamento),
-      (inizio.y + fine.y) / 2
-    );
-  }));
-}
-
-function creaGrigliaIrregolare() {
+  const [verticeA, verticeB, verticeC] = triangoloBase.vertici;
   const griglia = [];
 
-  for (let riga = 0; riga < divisioniOrizzontali.length; riga++) {
-    const linea = [];
+  for (let indiceA = 0; indiceA <= suddivisioniTriangoli; indiceA++) {
+    griglia[indiceA] = [];
 
-    for (let colonna = 0; colonna < divisioniVerticali.length; colonna++) {
-      const xBase = divisioniVerticali[colonna] * width;
-      const yBase = divisioniOrizzontali[riga] * height;
-      const spaziaturaX = min(
-        colonna > 0 ? xBase - divisioniVerticali[colonna - 1] * width : Infinity,
-        colonna < divisioniVerticali.length - 1
-          ? divisioniVerticali[colonna + 1] * width - xBase
-          : Infinity
+    for (
+      let indiceB = 0;
+      indiceB <= suddivisioniTriangoli - indiceA;
+      indiceB++
+    ) {
+      const pesoB = indiceA / suddivisioniTriangoli;
+      const pesoC = indiceB / suddivisioniTriangoli;
+      const pesoA = 1 - pesoB - pesoC;
+      const x =
+        verticeA[0] * pesoA +
+        verticeB[0] * pesoB +
+        verticeC[0] * pesoC;
+      const y =
+        verticeA[1] * pesoA +
+        verticeB[1] * pesoB +
+        verticeC[1] * pesoC;
+
+      griglia[indiceA][indiceB] = trasformaPunto(
+        x,
+        y,
+        ampiezzaDeformazione
       );
-      const spaziaturaY = min(
-        riga > 0 ? yBase - divisioniOrizzontali[riga - 1] * height : Infinity,
-        riga < divisioniOrizzontali.length - 1
-          ? divisioniOrizzontali[riga + 1] * height - yBase
-          : Infinity
-      );
-      const bordo = riga === 0 || riga === divisioniOrizzontali.length - 1
-        || colonna === 0 || colonna === divisioniVerticali.length - 1;
-      const spostamentoX = bordo ? 0 : random(-min(ampiezzaIrregolarita, spaziaturaX * 0.22), min(ampiezzaIrregolarita, spaziaturaX * 0.22));
-      const spostamentoY = bordo ? 0 : random(-min(ampiezzaIrregolarita, spaziaturaY * 0.22), min(ampiezzaIrregolarita, spaziaturaY * 0.22));
-
-      linea.push(creaVertice(xBase + spostamentoX, yBase + spostamentoY));
-    }
-
-    griglia.push(linea);
-  }
-
-  return griglia;
-}
-
-function scegliColore(riga, colonna) {
-  if (riga === 4 && colonna === 3) {
-    return paletteVetrata.find(colore => colore.nome === "nero");
-  }
-
-  const estrazione = random(100);
-  let sommaPesi = 0;
-
-  for (const colore of paletteVetrata) {
-    sommaPesi += colore.peso;
-    if (estrazione < sommaPesi) {
-      return colore;
     }
   }
 
-  return paletteVetrata[0];
+  for (let indiceA = 0; indiceA < suddivisioniTriangoli; indiceA++) {
+    for (
+      let indiceB = 0;
+      indiceB < suddivisioniTriangoli - indiceA;
+      indiceB++
+    ) {
+      const primoPunto = griglia[indiceA][indiceB];
+      const secondoPunto = griglia[indiceA + 1][indiceB];
+      const terzoPunto = griglia[indiceA][indiceB + 1];
+
+      disegnaCella(
+        primoPunto,
+        secondoPunto,
+        terzoPunto,
+        triangoloBase.colore,
+        coloriAttivi,
+        tempoColori,
+        tempo
+      );
+
+      if (indiceA + indiceB < suddivisioniTriangoli - 1) {
+        const quartoPunto = griglia[indiceA + 1][indiceB + 1];
+        disegnaCella(
+          secondoPunto,
+          terzoPunto,
+          quartoPunto,
+          triangoloBase.colore,
+          coloriAttivi,
+          tempoColori,
+          tempo
+        );
+      }
+    }
+  }
 }
 
-function creaVertice(x, y) {
-  return { x, y, xIniziale: x, yIniziale: y };
+function disegnaCella(
+  primoPunto,
+  secondoPunto,
+  terzoPunto,
+  indiceColore,
+  coloriAttivi,
+  tempoColori,
+  tempo
+) {
+  const xMedio = (primoPunto.x + secondoPunto.x + terzoPunto.x) / 3;
+  const yMedio = (primoPunto.y + secondoPunto.y + terzoPunto.y) / 3;
+  const colore = coloreDinamico(
+    palette[indiceColore],
+    xMedio,
+    yMedio,
+    coloriAttivi,
+    tempoColori,
+    tempo
+  );
+
+  fill(colore[0], colore[1], colore[2]);
+  stroke(colore[0], colore[1], colore[2]);
+  strokeWeight(0.7);
+  triangle(
+    primoPunto.schermoX,
+    primoPunto.schermoY,
+    secondoPunto.schermoX,
+    secondoPunto.schermoY,
+    terzoPunto.schermoX,
+    terzoPunto.schermoY
+  );
 }
 
-function mouseMoved() {
-  aggiornaInterazioneMouse(mouseX, mouseY);
-}
+function coloreDinamico(
+  coloreRgb,
+  x,
+  y,
+  coloriAttivi,
+  tempoColori,
+  tempo
+) {
+  const [tonoBase, saturazioneBase, luminanzaBase] = rgbVersoHsl(
+    coloreRgb[0],
+    coloreRgb[1],
+    coloreRgb[2]
+  );
 
-function aggiornaInterazioneMouse(puntoX, puntoY) {
-  if (puntoX < 0 || puntoX > width || puntoY < 0 || puntoY > height) {
-    ultimaTesseraAlPassaggio = null;
-    return;
+  if (!coloriAttivi) {
+    return [tonoBase, saturazioneBase, luminanzaBase];
   }
 
-  const tesseraSottoMouse = tessere.find(tessera => puntoDentroTessera(puntoX, puntoY, tessera));
-  if (!tesseraSottoMouse || tesseraSottoMouse === ultimaTesseraAlPassaggio) {
-    return;
-  }
+  const faseSpaziale =
+    x * frequenzaOrizzontale + y * frequenzaVerticale;
+  const faseColore = sin(tempo + faseSpaziale) - sin(faseSpaziale);
+  const tono = (
+    tonoBase +
+    variazioneCasualeTono +
+    tempoColori * velocitaVariazioneTono +
+    360
+  ) % 360;
+  const saturazione = constrain(
+    saturazioneBase + variazioneSaturazione,
+    saturazioneMinima,
+    saturazioneMassima
+  );
+  const luminanza = constrain(
+    luminanzaBase + faseColore * ampiezzaLuminanza,
+    luminanzaMinima,
+    luminanzaMassima
+  );
 
-  ultimaTesseraAlPassaggio = tesseraSottoMouse;
-  cambiaColoreTessera(tesseraSottoMouse);
+  return [tono, saturazione, luminanza];
 }
 
-function mouseOut() {
-  ultimaTesseraAlPassaggio = null;
-}
+function trasformaPunto(x, y, ampiezzaDeformazione) {
+  const indiceSomma = x + y;
+  const indiceDifferenza = x - y;
+  const sorgenteX = x + ampiezzaDeformazione * (
+    sin(indiceSomma * frequenzaPiegaLarga) +
+    pesoPiegaStretta * sin(indiceDifferenza * frequenzaPiegaStretta)
+  );
+  const sorgenteY = y + ampiezzaDeformazione * (
+    sin(indiceDifferenza * frequenzaPiegaLarga) -
+    pesoPiegaStretta * sin(indiceSomma * frequenzaPiegaStretta)
+  );
+  const scalaX = larghezzaDisegno / larghezzaImmagineRiferimento;
+  const scalaY = altezzaDisegno / altezzaImmagineRiferimento;
+  const origineX = (larghezzaTela - larghezzaDisegno) / 2;
 
-function cambiaColoreTessera(tessera) {
-  const coloriAttivi = paletteVetrata.filter(colore => colore.nome !== "avorio");
-  tessera.indiceColore = tessera.indiceColore === -1
-    ? 0
-    : (tessera.indiceColore + 1) % coloriAttivi.length;
-
-  const colore = coloriAttivi[tessera.indiceColore];
-  tessera.colore = {
-    nome: colore.nome,
-    tonalita: random(colore.tonalitaMinima, colore.tonalitaMassima),
-    saturazione: random(colore.saturazioneMinima, colore.saturazioneMassima)
+  return {
+    x: sorgenteX,
+    y: sorgenteY,
+    schermoX: origineX + sorgenteX * scalaX,
+    schermoY: sorgenteY * scalaY
   };
-  tessera.luminanza = random(colore.luminanzaMinima, colore.luminanzaMassima);
-  tessera.luminanzaMinima = colore.luminanzaMinima;
-  tessera.luminanzaMassima = colore.luminanzaMassima;
 }
 
-function puntoDentroTessera(puntoX, puntoY, tessera) {
-  let dentro = false;
+function rgbVersoHsl(rosso, verde, blu) {
+  const r = rosso / 255;
+  const g = verde / 255;
+  const b = blu / 255;
+  const massimo = max(r, g, b);
+  const minimo = min(r, g, b);
+  const delta = massimo - minimo;
+  let tono = 0;
 
-  for (let indice = 0, precedente = tessera.vertici.length - 1; indice < tessera.vertici.length; precedente = indice, indice++) {
-    const vertice = tessera.vertici[indice];
-    const verticePrecedente = tessera.vertici[precedente];
-    const attraversaPunto = (vertice.y > puntoY) !== (verticePrecedente.y > puntoY);
-    const incrocioX = (verticePrecedente.x - vertice.x) * (puntoY - vertice.y)
-      / (verticePrecedente.y - vertice.y) + vertice.x;
-
-    if (attraversaPunto && puntoX < incrocioX) {
-      dentro = !dentro;
-    }
+  if (delta !== 0) {
+    if (massimo === r) tono = 60 * (((g - b) / delta) % 6);
+    else if (massimo === g) tono = 60 * ((b - r) / delta + 2);
+    else tono = 60 * ((r - g) / delta + 4);
   }
 
-  return dentro;
+  if (tono < 0) tono += 360;
+  const luminanza = (massimo + minimo) / 2 * 100;
+  const saturazione = delta === 0
+    ? 0
+    : delta / (1 - abs(massimo + minimo - 1)) * 100;
+
+  return [tono, saturazione, luminanza];
 }

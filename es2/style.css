@@ -9,11 +9,37 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  background: #fff;
   overflow: hidden;
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100vw, 800px);
+}
+
+#canvas-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 canvas {
   display: block;
-  width: min(100vw, 75vh);
+  width: min(100vw, 800px, 85vh);
   height: auto;
+}
+
+label {
+  font: 14px sans-serif;
+}
+
+input {
+  box-sizing: border-box;
+  width: min(100%, 461px);
+  padding: 8px 10px;
+  font: 16px sans-serif;
 }
